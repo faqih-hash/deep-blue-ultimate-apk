@@ -1,0 +1,54 @@
+
+name: Build DEEP BLUE APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'DEEP_BLUE_ANDROID_BUILDER.zip'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Extract builder ZIP
+        run: |
+          mkdir builder
+          unzip -o DEEP_BLUE_ANDROID_BUILDER.zip -d builder
+          cd builder
+          if [ -d DEEP_BLUE_ANDROID_BUILDER ]; then
+            mv DEEP_BLUE_ANDROID_BUILDER/* .
+            mv DEEP_BLUE_ANDROID_BUILDER/.[!.]* . 2>/dev/null || true
+          fi
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Build APK
+        run: |
+          cd builder
+          npm install
+          npx cap add android
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: DEEP-BLUE-ULTIMATE-APK
+          path: builder/android/app/build/outputs/apk/debug/app-debug.apk
+          
