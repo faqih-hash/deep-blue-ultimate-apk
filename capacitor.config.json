@@ -1,0 +1,7 @@
+{
+  "appId": "com.deepblue.ultimate",
+  "appName": "DEEP BLUE ULTIMATE",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": { "androidScheme": "https" }
+}
